@@ -1,0 +1,59 @@
+name: Download APK from Google Play
+
+on:
+  workflow_dispatch:
+    inputs:
+      package_name:
+        description: 'Google Play 包名 (如 com.tencent.mm)'
+        required: true
+        type: string
+      token_url:
+        description: 'Token 派发服务器地址'
+        required: false
+        type: string
+        default: 'https://dispenser.auroraoss.com/api/auth'
+      with_obb:
+        description: '是否同时下载 OBB/附加数据'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install gplaycli
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install gplaycli
+
+      - name: Download APK
+        run: |
+          mkdir -p apk-output
+          EXTRA=""
+          if [ "${{ inputs.with_obb }}" = "true" ]; then
+            EXTRA="-a"
+          fi
+          gplaycli -d "${{ inputs.package_name }}" \
+                   -f apk-output \
+                   -tu "${{ inputs.token_url }}" \
+                   -y -p $EXTRA
+
+      - name: List downloaded files
+        run: ls -lhR apk-output
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: apk-${{ inputs.package_name }}
+          path: apk-output/
+          if-no-files-found: error
+          retention-days: 7
