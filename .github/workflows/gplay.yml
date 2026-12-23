@@ -11,7 +11,7 @@ on:
         description: 'Token 派发服务器地址'
         required: false
         type: string
-        default: 'https://dispenser.auroraoss.com/api/auth'
+        default: 'https://auroraoss.com/api/auth'
       with_obb:
         description: '是否同时下载 OBB/附加数据'
         required: false
